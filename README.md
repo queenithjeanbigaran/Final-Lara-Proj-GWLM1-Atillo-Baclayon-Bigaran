@@ -1,58 +1,68 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ShelfWise
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+ShelfWise is a web-based Library Information Management System built with Laravel. It will help library staff manage the book catalog, Student and Instructor patrons, reservations, borrowing and returns, overdue fines, and payment records. Admin and Staff accounts will have different access rights, and important actions will be recorded in an audit trail.
 
-## About Laravel
+This repository is the shared starting point for the IT 110 final project. The current code is the initial Laravel setup; the ShelfWise modules described below are the project scope for the team to build.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Team and modules
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Member | Module assignment | Branch |
+| --- | --- | --- |
+| **Member 1 / Group Leader:** Queenith Jean Bigaran | Laravel setup and authentication; Admin/Staff roles; shared navigation; dashboard summary cards and Chart.js chart; library settings and activity logs; pull request reviews and merges | `dev-member1-Bigaran` |
+| **Member 2:** Rubie Jane Baclayon | Book categories, books, member types, and library members; migrations, models, seeders, CRUD, validation, search and pagination, and live search/delete confirmation | `dev-member2-Baclayon` |
+| **Member 3:** Sheina Mae Atillo | Reservation and borrowing statuses, reservations, borrowings/returns, and fine payments; status and stock updates, due dates, fine calculation, and payment recording | `dev-member3-Atillo` |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Each member should work on their own branch and open a pull request to `main`. The group leader reviews and merges pull requests. Do not push project work directly to `main`.
 
-## Learning Laravel
+## Data model
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+The approved 3NF Crow's Foot ERD is based on the project brief:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+![ShelfWise entity relationship diagram](docs/erd/shelfwise-erd.png)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+It covers system users, member types and library members, book categories and books, reservation and borrowing statuses, reservations, borrowings, fine payments, library settings, and activity logs.
 
-## Agentic Development
+## Requirements
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP 8.3 or newer with the extensions required by Laravel
+- Composer
+- Node.js and npm
+
+## Local setup
+
+From the repository root, install the PHP and JavaScript dependencies and prepare the default SQLite database:
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+touch database/database.sqlite
+php artisan key:generate
+npm install
+php artisan migrate --seed
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The starter `.env.example` uses SQLite. If you choose another database, update the `DB_*` values in `.env` before running migrations. Start the Laravel server with:
 
-## Contributing
+```bash
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+For frontend hot reload while developing, run `npm run dev` in a second terminal. Re-run `npm run build` when you want to use compiled frontend assets without the Vite development server.
 
-## Code of Conduct
+## Demo accounts
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The project brief lists these intended demo credentials for the Admin and Staff roles:
 
-## Security Vulnerabilities
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@library.test` | `password` |
+| Staff | `staff@library.test` | `password` |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+These accounts are not available in the starter app yet. Its current `DatabaseSeeder` creates only a generic test user; the project authentication, role setup, and demo account seeders still need to be implemented.
 
-## License
+## Laravel resources
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- [Laravel documentation](https://laravel.com/docs)
+- [Laravel Learn](https://laravel.com/learn)
+- [Laracasts](https://laracasts.com)
