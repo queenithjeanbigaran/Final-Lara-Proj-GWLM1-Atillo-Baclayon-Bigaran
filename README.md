@@ -2,13 +2,13 @@
 
 ShelfWise is a web-based Library Information Management System built with Laravel. It will help library staff manage the book catalog, Student and Instructor patrons, reservations, borrowing and returns, overdue fines, and payment records. Admin and Staff accounts will have different access rights, and important actions will be recorded in an audit trail.
 
-This repository is the shared starting point for the IT 110 final project. The current code is the initial Laravel setup; the ShelfWise modules described below are the project scope for the team to build.
+This repository is the shared application for the IT 110 final project. Member 1's authentication and dashboard foundation is in place; the remaining modules are assigned below.
 
 ## Team and modules
 
 | Member | Module assignment | Branch |
 | --- | --- | --- |
-| **Member 1 / Group Leader:** Queenith Jean Bigaran | Laravel setup and authentication; Admin/Staff roles; shared navigation; dashboard summary cards and Chart.js chart; library settings and activity logs; pull request reviews and merges | `dev-member1-Bigaran` |
+| **Member 1 / Group Leader:** Queenith Jean Bigaran | Laravel setup and authentication; Admin/Staff roles; shared navigation; dashboard summary cards and Chart.js chart; pull request reviews and merges | `dev-member1-Bigaran` |
 | **Member 2:** Rubie Jane Baclayon | Book categories, books, member types, and library members; migrations, models, seeders, CRUD, validation, search and pagination, and live search/delete confirmation | `dev-member2-Baclayon` |
 | **Member 3:** Sheina Mae Atillo | Reservation and borrowing statuses, reservations, borrowings/returns, and fine payments; status and stock updates, due dates, fine calculation, and payment recording | `dev-member3-Atillo` |
 
@@ -59,7 +59,7 @@ The project brief lists these intended demo credentials for the Admin and Staff 
 | Admin | `admin@library.test` | `password` |
 | Staff | `staff@library.test` | `password` |
 
-These accounts are not available in the starter app yet. Its current `DatabaseSeeder` creates only a generic test user; the project authentication, role setup, and demo account seeders still need to be implemented.
+Both accounts are created by `php artisan migrate --seed`. New registrations receive the Staff role. Protect every record-deletion route with the `can:delete-records` middleware so only Admin accounts can delete records.
 
 ## Laravel resources
 
