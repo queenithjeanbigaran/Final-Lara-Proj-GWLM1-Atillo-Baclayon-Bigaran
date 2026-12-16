@@ -16,7 +16,7 @@ if (borrowingChart) {
                 datasets: [{
                     label: 'Borrowings',
                     data: chartData.values,
-                    backgroundColor: '#0f3d3a',
+                    backgroundColor: '#e0745e',
                     hoverBackgroundColor: '#f4b13b',
                     borderRadius: 7,
                     maxBarThickness: 32,
