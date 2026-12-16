@@ -227,6 +227,8 @@ body.navigation-open { overflow: hidden; }
 .form-error { margin: 7px 0 0; padding: 0; color: #b84e42; font-size: 12px; list-style: none; }
 .text-link { color: var(--forest); font-size: 12px; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
 .text-link:hover { color: #94620b; }
+:root[data-theme='dark'] .text-link { color: var(--gold); }
+:root[data-theme='dark'] .text-link:hover { color: #ffdc86; }
 .auth-status { margin-bottom: 16px; border: 1px solid var(--line); border-radius: 14px; padding: 11px 13px; background: var(--surface); color: var(--ink); font-size: 12px; }
 .auth-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
 .auth-remember { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
