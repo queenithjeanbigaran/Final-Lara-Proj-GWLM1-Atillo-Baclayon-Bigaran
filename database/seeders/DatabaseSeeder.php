@@ -15,11 +15,16 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::firstOrNew(['email' => 'admin@library.test'])->forceFill([
+            'name' => 'ShelfWise Admin',
+            'password' => 'password',
+            'role' => 'admin',
+        ])->save();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::firstOrNew(['email' => 'staff@library.test'])->forceFill([
+            'name' => 'ShelfWise Staff',
+            'password' => 'password',
+            'role' => 'staff',
+        ])->save();
     }
 }
