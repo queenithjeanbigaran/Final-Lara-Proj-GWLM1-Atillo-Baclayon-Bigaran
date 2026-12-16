@@ -26,7 +26,7 @@
     @endunless
 
     <section class="metrics-grid" aria-label="Library summary">
-        <article class="metric-card metric-forest">
+        <article class="metric-card">
             <div class="metric-topline"><span class="metric-mark" aria-hidden="true">B</span><span class="metric-label">Book titles</span></div>
             <strong class="metric-value">{{ number_format($bookCount) }}</strong>
             <p>Titles in the collection</p>
