@@ -12,7 +12,9 @@
             <span class="nav-label">Overview</span>
         </a>
         @foreach ([
+            ['route' => 'book-categories.index', 'label' => 'Categories', 'prefix' => 'book-categories', 'icon' => 'books'],
             ['route' => 'books.index', 'label' => 'Books', 'prefix' => 'books', 'icon' => 'books'],
+            ['route' => 'member-types.index', 'label' => 'Member types', 'prefix' => 'member-types', 'icon' => 'members'],
             ['route' => 'library-members.index', 'label' => 'Members', 'prefix' => 'library-members', 'icon' => 'members'],
             ['route' => 'reservations.index', 'label' => 'Reservations', 'prefix' => 'reservations', 'icon' => 'calendar'],
             ['route' => 'borrowings.index', 'label' => 'Borrowings', 'prefix' => 'borrowings', 'icon' => 'borrowings'],
