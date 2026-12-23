@@ -12,9 +12,9 @@
             <span class="nav-label">Overview</span>
         </a>
         @foreach ([
-            ['route' => 'book-categories.index', 'label' => 'Categories', 'prefix' => 'book-categories', 'icon' => 'books'],
+            ['route' => 'book-categories.index', 'label' => 'Categories', 'prefix' => 'book-categories', 'icon' => 'category'],
             ['route' => 'books.index', 'label' => 'Books', 'prefix' => 'books', 'icon' => 'books'],
-            ['route' => 'member-types.index', 'label' => 'Member types', 'prefix' => 'member-types', 'icon' => 'members'],
+            ['route' => 'member-types.index', 'label' => 'Member types', 'prefix' => 'member-types', 'icon' => 'member-type'],
             ['route' => 'library-members.index', 'label' => 'Members', 'prefix' => 'library-members', 'icon' => 'members'],
             ['route' => 'reservations.index', 'label' => 'Reservations', 'prefix' => 'reservations', 'icon' => 'calendar'],
             ['route' => 'borrowings.index', 'label' => 'Borrowings', 'prefix' => 'borrowings', 'icon' => 'borrowings'],
@@ -23,8 +23,14 @@
             @if (Route::has($link['route']))
                 <a class="nav-link {{ request()->routeIs($link['prefix'].'.*') ? 'is-active' : '' }}" href="{{ route($link['route']) }}" aria-label="{{ $link['label'] }}" title="{{ $link['label'] }}" @if (request()->routeIs($link['prefix'].'.*')) aria-current="page" @endif>
                     @switch($link['icon'])
+                        @case('category')
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h8.5L20 12l-8 8-8-8z" /><circle cx="9" cy="9.5" r="1.25" /></svg>
+                            @break
                         @case('books')
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h13a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2zM5 4.5v13a2 2 0 0 0 2 2M9 8h7M9 12h7M9 16h5" /></svg>
+                            @break
+                        @case('member-type')
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="3" /><circle cx="9" cy="10" r="2" /><path d="M5.5 16a3.5 3.5 0 0 1 7 0M14.5 9h3M14.5 13h3" /></svg>
                             @break
                         @case('members')
                             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 5" /></svg>
