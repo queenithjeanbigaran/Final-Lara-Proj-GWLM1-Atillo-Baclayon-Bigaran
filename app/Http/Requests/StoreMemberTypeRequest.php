@@ -1,0 +1,7 @@
+<?php
+namespace App\Http\Requests;
+use Illuminate\Foundation\Http\FormRequest;
+class StoreMemberTypeRequest extends FormRequest {
+ public function authorize(): bool { return $this->user() !== null; }
+ public function rules(): array { return ['code'=>['required','alpha_dash','max:30','unique:member_types,code'],'name'=>['required','string','max:80'],'borrow_limit'=>['required','integer','min:1','max:100']]; }
+}
