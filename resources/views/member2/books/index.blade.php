@@ -16,6 +16,7 @@
 <tr>
 <td><strong>{{ $item->title }}</strong><div class="module-muted">{{ $item->author }}</div></td><td>{{ $item->isbn ?: "—" }}</td><td>{{ $item->category->name }}</td><td>{{ $item->total_copies }}</td>
 <td><div class="module-actions">
+<a class="text-link" href="{{ route('books.show', $item) }}">View</a>
 <a class="text-link" href="{{ route('books.edit', $item) }}">Edit</a>
 @can('delete-records')
 <form method="POST" action="{{ route('books.destroy', $item) }}" onsubmit="return confirm('Delete this record? This action cannot be undone.')">@csrf @method('DELETE')

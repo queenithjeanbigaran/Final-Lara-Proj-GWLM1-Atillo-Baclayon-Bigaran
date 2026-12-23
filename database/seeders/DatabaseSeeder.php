@@ -26,5 +26,7 @@ class DatabaseSeeder extends Seeder
             'password' => 'password',
             'role' => 'staff',
         ])->save();
+
+        $this->call(Member2Seeder::class);
     }
 }

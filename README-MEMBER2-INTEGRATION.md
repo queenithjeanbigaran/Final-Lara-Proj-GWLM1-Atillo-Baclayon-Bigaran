@@ -38,12 +38,11 @@ New-Item -ItemType File -Force database/database.sqlite
 Then run:
 ```bash
 php artisan migrate --seed
-php artisan db:seed --class=Member2Seeder
 npm install
 npm run build
 php artisan serve
 ```
-The first `php artisan migrate --seed` runs the project's existing default seeders. The explicit `Member2Seeder` command adds Member 2's initial book categories and member types. `firstOrCreate` prevents duplicate seed rows when rerun.
+The default seeder creates the demo accounts, book categories, and member types. `firstOrCreate` prevents duplicate seed rows when rerun.
 
 ## Member 2 routes
 - `/book-categories`
@@ -51,7 +50,7 @@ The first `php artisan migrate --seed` runs the project's existing default seede
 - `/member-types`
 - `/library-members`
 
-All four modules provide create, list, edit, update, and delete functionality. Search is available on listing pages and updates as the user types (with standard GET fallback). Listing pages use pagination. Delete endpoints are protected by the existing `can:delete-records` gate, which allows Admin users only.
+All four modules provide create, list, detail view, edit, update, and delete functionality. Search is available on listing pages and updates as the user types (with standard GET fallback). Listing pages use pagination. Delete endpoints are protected by the existing `can:delete-records` gate, which allows Admin users only.
 
 ## Important data rules
 - Book categories cannot be deleted while books reference them.

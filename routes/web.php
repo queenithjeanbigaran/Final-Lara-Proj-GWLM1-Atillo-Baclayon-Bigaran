@@ -1,6 +1,10 @@
 <?php
 
+use App\Http\Controllers\BookCategoryController;
+use App\Http\Controllers\BookController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LibraryMemberController;
+use App\Http\Controllers\MemberTypeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,16 +22,16 @@ Route::middleware('auth')->group(function () {
         ->name('profile.destroy');
 
     // Member 2: catalog and library member management.
-    Route::resource('book-categories', \App\Http\Controllers\BookCategoryController::class)->except(['show', 'destroy']);
-    Route::resource('books', \App\Http\Controllers\BookController::class)->except(['show', 'destroy']);
-    Route::resource('member-types', \App\Http\Controllers\MemberTypeController::class)->except(['show', 'destroy']);
-    Route::resource('library-members', \App\Http\Controllers\LibraryMemberController::class)->except(['show', 'destroy']);
+    Route::resource('book-categories', BookCategoryController::class)->except(['destroy']);
+    Route::resource('books', BookController::class)->except(['destroy']);
+    Route::resource('member-types', MemberTypeController::class)->except(['destroy']);
+    Route::resource('library-members', LibraryMemberController::class)->except(['destroy']);
 
     Route::middleware('can:delete-records')->group(function () {
-        Route::delete('book-categories/{book_category}', [\App\Http\Controllers\BookCategoryController::class, 'destroy'])->name('book-categories.destroy');
-        Route::delete('books/{book}', [\App\Http\Controllers\BookController::class, 'destroy'])->name('books.destroy');
-        Route::delete('member-types/{member_type}', [\App\Http\Controllers\MemberTypeController::class, 'destroy'])->name('member-types.destroy');
-        Route::delete('library-members/{library_member}', [\App\Http\Controllers\LibraryMemberController::class, 'destroy'])->name('library-members.destroy');
+        Route::delete('book-categories/{book_category}', [BookCategoryController::class, 'destroy'])->name('book-categories.destroy');
+        Route::delete('books/{book}', [BookController::class, 'destroy'])->name('books.destroy');
+        Route::delete('member-types/{member_type}', [MemberTypeController::class, 'destroy'])->name('member-types.destroy');
+        Route::delete('library-members/{library_member}', [LibraryMemberController::class, 'destroy'])->name('library-members.destroy');
     });
 });
 

@@ -1,9 +1,9 @@
 // Paste these route declarations inside the existing Route::middleware('auth')->group(...) block.
 // Controller names are fully qualified so no additional `use` statements are needed.
-Route::resource('book-categories', \App\Http\Controllers\BookCategoryController::class)->except(['show', 'destroy']);
-Route::resource('books', \App\Http\Controllers\BookController::class)->except(['show', 'destroy']);
-Route::resource('member-types', \App\Http\Controllers\MemberTypeController::class)->except(['show', 'destroy']);
-Route::resource('library-members', \App\Http\Controllers\LibraryMemberController::class)->except(['show', 'destroy']);
+Route::resource('book-categories', \App\Http\Controllers\BookCategoryController::class)->except(['destroy']);
+Route::resource('books', \App\Http\Controllers\BookController::class)->except(['destroy']);
+Route::resource('member-types', \App\Http\Controllers\MemberTypeController::class)->except(['destroy']);
+Route::resource('library-members', \App\Http\Controllers\LibraryMemberController::class)->except(['destroy']);
 
 Route::middleware('can:delete-records')->group(function () {
     Route::delete('book-categories/{book_category}', [\App\Http\Controllers\BookCategoryController::class, 'destroy'])->name('book-categories.destroy');

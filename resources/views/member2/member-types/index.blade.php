@@ -16,6 +16,7 @@
 <tr>
 <td><strong>{{ $item->name }}</strong><div class="module-muted">{{ $item->code }}</div></td><td>{{ $item->borrow_limit }}</td><td>{{ $item->members_count }}</td>
 <td><div class="module-actions">
+<a class="text-link" href="{{ route('member-types.show', $item) }}">View</a>
 <a class="text-link" href="{{ route('member-types.edit', $item) }}">Edit</a>
 @can('delete-records')
 <form method="POST" action="{{ route('member-types.destroy', $item) }}" onsubmit="return confirm('Delete this record? This action cannot be undone.')">@csrf @method('DELETE')

@@ -8,6 +8,8 @@
 .module-actions{display:flex;gap:8px;align-items:center}.module-actions form{margin:0}
 .module-card{border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--surface-raised);box-shadow:var(--shadow-card)}
 .module-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.module-field{min-width:0}.module-field.full{grid-column:1/-1}
+.module-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0}.module-detail{border:1px solid var(--line);border-radius:16px;padding:15px;background:var(--surface)}
+.module-detail dt{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.module-detail dd{margin:6px 0 0;color:var(--ink);font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .module-field label{display:block;margin-bottom:7px;color:var(--ink);font-size:12px;font-weight:700}
 .module-field .form-input{min-height:44px}.module-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .module-muted{color:var(--muted)}.module-empty{text-align:center;padding:35px;color:var(--muted)}

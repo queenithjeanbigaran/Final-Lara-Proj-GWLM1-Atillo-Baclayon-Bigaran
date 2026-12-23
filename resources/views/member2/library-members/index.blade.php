@@ -16,6 +16,7 @@
 <tr>
 <td><strong>{{ $item->full_name }}</strong><div class="module-muted">{{ $item->member_code }}</div></td><td>{{ $item->email }}</td><td>{{ $item->contact_number ?: "—" }}</td><td>{{ $item->memberType->name }}</td>
 <td><div class="module-actions">
+<a class="text-link" href="{{ route('library-members.show', $item) }}">View</a>
 <a class="text-link" href="{{ route('library-members.edit', $item) }}">Edit</a>
 @can('delete-records')
 <form method="POST" action="{{ route('library-members.destroy', $item) }}" onsubmit="return confirm('Delete this record? This action cannot be undone.')">@csrf @method('DELETE')
