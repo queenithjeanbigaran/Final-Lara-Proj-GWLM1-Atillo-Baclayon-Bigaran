@@ -9,6 +9,7 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\BorrowingController;
+use App\Http\Controllers\FinePaymentController;
 
 Route::redirect('/', '/dashboard');
 
@@ -36,6 +37,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('borrowings', BorrowingController::class);
     Route::patch('borrowings/{borrowing}/return', [BorrowingController::class, 'returnBook'])
     ->name('borrowings.return');
+
+    // Member 3: fine payment management.
+    Route::resource('fine-payments', FinePaymentController::class);
 
     Route::middleware('can:delete-records')->group(function () {
         Route::delete('book-categories/{book_category}', [BookCategoryController::class, 'destroy'])->name('book-categories.destroy');
