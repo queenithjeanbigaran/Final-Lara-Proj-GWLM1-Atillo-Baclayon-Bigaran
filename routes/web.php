@@ -7,6 +7,9 @@ use App\Http\Controllers\LibraryMemberController;
 use App\Http\Controllers\MemberTypeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\BorrowingController;
+use App\Http\Controllers\FinePaymentController;
 
 Route::redirect('/', '/dashboard');
 
@@ -26,6 +29,17 @@ Route::middleware('auth')->group(function () {
     Route::resource('books', BookController::class)->except(['destroy']);
     Route::resource('member-types', MemberTypeController::class)->except(['destroy']);
     Route::resource('library-members', LibraryMemberController::class)->except(['destroy']);
+
+    // Member 3: Reservation Management.
+    Route::resource('reservations', ReservationController::class);
+
+    // Member 3: borrowing and returning books.
+    Route::resource('borrowings', BorrowingController::class);
+    Route::patch('borrowings/{borrowing}/return', [BorrowingController::class, 'returnBook'])
+    ->name('borrowings.return');
+
+    // Member 3: fine payment management.
+    Route::resource('fine-payments', FinePaymentController::class);
 
     Route::middleware('can:delete-records')->group(function () {
         Route::delete('book-categories/{book_category}', [BookCategoryController::class, 'destroy'])->name('book-categories.destroy');
