@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class FinePayment extends Model
 {
@@ -30,10 +29,5 @@ class FinePayment extends Model
     public function borrowing(): BelongsTo
     {
         return $this->belongsTo(Borrowing::class);
-    }
-
-    public function finePayment(): HasOne
-    {
-        return $this->hasOne(FinePayment::class);
     }
 }
