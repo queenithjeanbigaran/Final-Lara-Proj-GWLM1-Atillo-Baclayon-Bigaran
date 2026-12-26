@@ -1,17 +1,16 @@
-
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl leading-tight" style="color: #F5F1E6;">
             Add Borrowing Record
         </h2>
     </x-slot>
 
     <div class="py-8">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white shadow-sm sm:rounded-lg p-6">
+            <div class="shadow-sm sm:rounded-lg p-6" style="background-color: #153F3B; color: #F5F1E6;">
 
                 @if ($errors->any())
-                    <div class="mb-4 p-3 bg-red-100 text-red-800 rounded">
+                    <div class="mb-4 p-3 rounded" style="background-color: #FEE2E2; color: #991B1B;">
                         <ul class="list-disc list-inside">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
@@ -28,7 +27,9 @@
                             Library Member
                         </label>
                         <select name="library_member_id" id="library_member_id"
-                                class="w-full border-gray-300 rounded-md shadow-sm" required>
+                                class="w-full rounded-md shadow-sm"
+                                style="background-color: #1B4B46; color: #F5F1E6; border: 1px solid #3C6B64;"
+                                required>
                             <option value="">Select a member</option>
                             @foreach ($members as $member)
                                 <option value="{{ $member->id }}"
@@ -44,7 +45,9 @@
                             Book
                         </label>
                         <select name="book_id" id="book_id"
-                                class="w-full border-gray-300 rounded-md shadow-sm" required>
+                                class="w-full rounded-md shadow-sm"
+                                style="background-color: #1B4B46; color: #F5F1E6; border: 1px solid #3C6B64;"
+                                required>
                             <option value="">Select a book</option>
                             @foreach ($books as $book)
                                 <option value="{{ $book->id }}"
@@ -61,7 +64,9 @@
                         </label>
                         <input type="date" name="borrowed_at" id="borrowed_at"
                                value="{{ old('borrowed_at', now()->toDateString()) }}"
-                               class="w-full border-gray-300 rounded-md shadow-sm" required>
+                               class="w-full rounded-md shadow-sm"
+                               style="background-color: #1B4B46; color: #F5F1E6; border: 1px solid #3C6B64; color-scheme: dark;"
+                               required>
                     </div>
 
                     <div class="mb-4">
@@ -70,17 +75,25 @@
                         </label>
                         <input type="date" name="due_at" id="due_at"
                                value="{{ old('due_at') }}"
-                               class="w-full border-gray-300 rounded-md shadow-sm" required>
+                               class="w-full rounded-md shadow-sm"
+                               style="background-color: #1B4B46; color: #F5F1E6; border: 1px solid #3C6B64; color-scheme: dark;"
+                               required>
                     </div>
 
-                    <div class="flex gap-3">
+                    <div class="flex flex-wrap gap-3">
                         <button type="submit"
-                                class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                                class="px-4 py-2 rounded font-semibold transition"
+                                style="background-color: #F4B13B; color: #153F3B;"
+                                onmouseover="this.style.backgroundColor='#E5A12D'"
+                                onmouseout="this.style.backgroundColor='#F4B13B'">
                             Save Borrowing
                         </button>
 
                         <a href="{{ route('borrowings.index') }}"
-                           class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300">
+                           class="px-4 py-2 rounded font-semibold transition"
+                           style="background-color: #2C5D57; color: #F5F1E6;"
+                           onmouseover="this.style.backgroundColor='#3C6B64'"
+                           onmouseout="this.style.backgroundColor='#2C5D57'">
                             Cancel
                         </a>
                     </div>
