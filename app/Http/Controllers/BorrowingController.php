@@ -37,6 +37,20 @@ $validated = $request->validate([
 'due_at' => ['required', 'date', 'after_or_equal:borrowed_at'],
 ]);
 
+$member = LibraryMember::with('memberType')
+    ->findOrFail($validated['library_member_id']);
+
+$activeBorrowings = Borrowing::where('library_member_id', $member->id)
+    ->where('status', 'borrowed')
+    ->count();
+
+if ($activeBorrowings >= $member->memberType->borrow_limit) {
+    throw ValidationException::withMessages([
+        'library_member_id' => 'This member has reached their borrowing limit of '
+            . $member->memberType->borrow_limit . ' books.',
+    ]);
+}
+
 if ($this->availableCopies((int) $validated['book_id']) < 1) {
 throw ValidationException::withMessages([
 'book_id' => 'This book has no available copies.',
@@ -68,31 +82,47 @@ return view('borrowings.edit', compact('borrowing', 'books', 'members'));
 
 public function update(Request $request, Borrowing $borrowing)
 {
-if ($borrowing->status === 'returned') {
-return redirect()->route('borrowings.index')
-->with('error', 'Returned borrowing records cannot be edited.');
-}
+    if ($borrowing->status === 'returned') {
+        return redirect()->route('borrowings.index')
+            ->with('error', 'Returned borrowing records cannot be edited.');
+    }
 
-$validated = $request->validate([
-'library_member_id' => ['required', 'exists:library_members,id'],
-'book_id' => ['required', 'exists:books,id'],
-'borrowed_at' => ['required', 'date'],
-'due_at' => ['required', 'date', 'after_or_equal:borrowed_at'],
-]);
+    $validated = $request->validate([
+        'library_member_id' => ['required', 'exists:library_members,id'],
+        'book_id' => ['required', 'exists:books,id'],
+        'borrowed_at' => ['required', 'date'],
+        'due_at' => ['required', 'date', 'after_or_equal:borrowed_at'],
+    ]);
 
-if ($this->availableCopies(
-(int) $validated['book_id'],
-$borrowing->id
-) < 1) {
-throw ValidationException::withMessages([
-'book_id' => 'This book has no available copies.',
-]);
-}
+    // Check the selected member's borrowing limit.
+    $member = LibraryMember::with('memberType')
+        ->findOrFail($validated['library_member_id']);
 
-$borrowing->update($validated);
+    $activeBorrowings = Borrowing::where('library_member_id', $member->id)
+        ->where('status', 'borrowed')
+        ->where('id', '!=', $borrowing->id)
+        ->count();
 
-return redirect()->route('borrowings.index')
-->with('success', 'Borrowing record updated successfully.');
+    if ($activeBorrowings >= $member->memberType->borrow_limit) {
+        throw ValidationException::withMessages([
+            'library_member_id' => 'This member has reached their borrowing limit of '
+                . $member->memberType->borrow_limit . ' books.',
+        ]);
+    }
+
+    if ($this->availableCopies(
+        (int) $validated['book_id'],
+        $borrowing->id
+    ) < 1) {
+        throw ValidationException::withMessages([
+            'book_id' => 'This book has no available copies.',
+        ]);
+    }
+
+    $borrowing->update($validated);
+
+    return redirect()->route('borrowings.index')
+        ->with('success', 'Borrowing record updated successfully.');
 }
 
 public function returnBook(Borrowing $borrowing)
