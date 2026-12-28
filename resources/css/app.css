@@ -239,6 +239,36 @@ body.navigation-open { overflow: hidden; }
 .app-shell .bg-white { border: 1px solid var(--line); border-radius: 22px; background: var(--surface-raised); box-shadow: var(--shadow-card); }
 .app-shell .text-gray-900, .app-shell .text-gray-800 { color: var(--ink); }
 .app-shell .text-gray-600, .app-shell .text-gray-500 { color: var(--muted); }
+.module-pagination nav p.text-gray-700 { margin: 0; color: var(--muted); }
+.module-pagination nav > div:last-child > div:last-child > span { gap: 8px; border-radius: 0; box-shadow: none; }
+.module-pagination nav > div:last-child > div:last-child > span > a,
+.module-pagination nav > div:last-child > div:last-child > span > [aria-current="page"] > span,
+.module-pagination nav > div:last-child > div:last-child > span > [aria-disabled="true"] > span[aria-hidden="true"] {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    padding: 0;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-card);
+}
+.module-pagination nav > div:last-child > div:last-child > span > [aria-current="page"] > span { border-color: var(--gold); background: var(--gold); color: #183330; }
+.module-pagination nav > div:last-child > div:last-child > span > a:hover { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, var(--surface)); }
+.module-pagination nav > div:last-child > div:last-child > span > [aria-disabled="true"] > span[aria-hidden="true"] { color: var(--muted); box-shadow: none; }
+.module-pagination nav > div:first-child a,
+.module-pagination nav > div:first-child > span {
+    min-height: 42px;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+}
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
 @media (max-width: 1050px) {

@@ -26,19 +26,19 @@ class DashboardController extends Controller
         if ($hasBorrowings) {
             // shortcut: group six months of loan dates in PHP; move aggregation into the database if this grows materially.
             $borrowingsByMonth = $borrowingModel::query()
-                ->whereBetween('borrow_date', [$months->first()->toDateString(), now()->toDateString()])
-                ->get(['borrow_date'])
-                ->countBy(fn ($borrowing): string => Carbon::parse($borrowing->borrow_date)->format('Y-m'));
+                ->whereBetween('borrowed_at', [$months->first()->toDateString(), now()->toDateString()])
+                ->get(['borrowed_at'])
+                ->countBy(fn ($borrowing): string => Carbon::parse($borrowing->borrowed_at)->format('Y-m'));
         }
 
         return view('dashboard', [
             'bookCount' => $hasBooks ? $bookModel::query()->count() : 0,
             'memberCount' => $hasMembers ? $memberModel::query()->count() : 0,
             'openLoanCount' => $hasBorrowings
-                ? $borrowingModel::query()->whereNull('return_date')->count()
+                ? $borrowingModel::query()->where('status', 'borrowed')->count()
                 : 0,
             'overdueLoanCount' => $hasBorrowings
-                ? $borrowingModel::query()->whereNull('return_date')->whereDate('due_date', '<', today())->count()
+                ? $borrowingModel::query()->where('status', 'borrowed')->whereDate('due_at', '<', today())->count()
                 : 0,
             'modulesReady' => $hasBooks && $hasMembers && $hasBorrowings,
             'chartData' => [

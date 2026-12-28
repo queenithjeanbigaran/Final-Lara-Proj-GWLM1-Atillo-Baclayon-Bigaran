@@ -26,7 +26,7 @@
                             <td>
                                 @if ($borrowing->status === 'returned')
                                     Returned
-                                @elseif ($borrowing->due_at->isPast())
+                                @elseif ($borrowing->due_at->lt(today()))
                                     Overdue
                                 @else
                                     Borrowed

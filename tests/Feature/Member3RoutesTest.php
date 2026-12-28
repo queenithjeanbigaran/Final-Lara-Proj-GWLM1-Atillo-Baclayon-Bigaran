@@ -10,6 +10,8 @@ use App\Models\LibraryMember;
 use App\Models\MemberType;
 use App\Models\Reservation;
 use App\Models\User;
+use Database\Seeders\Member2Seeder;
+use Database\Seeders\Member3Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -108,6 +110,111 @@ class Member3RoutesTest extends TestCase
             'borrowed_at' => now()->subDay()->toDateString(),
             'due_at' => now()->addWeek()->toDateString(),
         ])->assertRedirect(route('borrowings.index'));
+    }
+
+    public function test_staff_can_create_a_borrowing_when_a_copy_is_available(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $member = $this->createMember();
+        $book = $this->createBook();
+
+        $this->actingAs($staff)
+            ->post(route('borrowings.store'), [
+                'library_member_id' => $member->id,
+                'book_id' => $book->id,
+                'borrowed_at' => today()->toDateString(),
+                'due_at' => today()->addWeek()->toDateString(),
+            ])
+            ->assertRedirect(route('borrowings.index'));
+
+        $this->assertDatabaseHas('borrowings', [
+            'library_member_id' => $member->id,
+            'book_id' => $book->id,
+            'status' => 'borrowed',
+        ]);
+    }
+
+    public function test_staff_cannot_borrow_a_book_when_all_copies_are_out(): void
+    {
+        $staff = User::factory()->create(['role' => 'staff']);
+        $member = $this->createMember();
+        $book = $this->createBook();
+        $book->update(['total_copies' => 1]);
+        $this->createBorrowing($member, $book);
+
+        $this->actingAs($staff)
+            ->get(route('borrowings.create'))
+            ->assertOk()
+            ->assertSee('Sample Book 1 (0 available)');
+
+        $this->from(route('borrowings.create'))
+            ->post(route('borrowings.store'), [
+                'library_member_id' => $member->id,
+                'book_id' => $book->id,
+                'borrowed_at' => today()->toDateString(),
+                'due_at' => today()->addWeek()->toDateString(),
+            ])
+            ->assertSessionHasErrors('book_id');
+
+        $this->assertDatabaseCount('borrowings', 1);
+    }
+
+    public function test_due_today_is_not_marked_overdue(): void
+    {
+        $this->travelTo(now()->startOfDay()->addHours(12));
+        $staff = User::factory()->create(['role' => 'staff']);
+        $this->createBorrowing(
+            $this->createMember(),
+            $this->createBook(),
+            dueAt: today()->toDateString(),
+        );
+
+        $this->actingAs($staff)
+            ->get(route('borrowings.index'))
+            ->assertOk()
+            ->assertSee('Borrowed')
+            ->assertDontSee('Overdue');
+    }
+
+    public function test_dashboard_counts_open_and_overdue_borrowings(): void
+    {
+        $this->travelTo(now()->startOfMonth()->addDays(10));
+        $admin = User::factory()->create(['role' => 'admin']);
+        $member = $this->createMember();
+
+        $this->createBorrowing($member, $this->createBook());
+        $this->createBorrowing(
+            $member,
+            $this->createBook(),
+            dueAt: today()->subDay()->toDateString(),
+        );
+        $this->createBorrowing(
+            $member,
+            $this->createBook(),
+            status: 'returned',
+            dueAt: today()->subDays(3)->toDateString(),
+        );
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('openLoanCount', 2)
+            ->assertViewHas('overdueLoanCount', 1)
+            ->assertViewHas('chartData', fn (array $chartData): bool => array_sum($chartData['values']) === 3);
+    }
+
+    public function test_member_three_seeder_adds_demo_records_without_duplicates(): void
+    {
+        $this->seed(Member2Seeder::class);
+        $this->seed(Member3Seeder::class);
+        $this->assertDatabaseCount('reservations', 20);
+        $this->seed(Member3Seeder::class);
+
+        $this->assertDatabaseCount('books', 20);
+        $this->assertDatabaseCount('library_members', 20);
+        $this->assertDatabaseCount('reservations', 20);
+        $this->assertDatabaseCount('borrowings', 28);
+        $this->assertDatabaseCount('fine_payments', 11);
     }
 
     public function test_fine_payment_amounts_cannot_have_more_than_two_decimal_places(): void
