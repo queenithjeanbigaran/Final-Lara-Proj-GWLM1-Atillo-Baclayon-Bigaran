@@ -25,7 +25,7 @@
                     <select class="form-input" name="book_id" id="book_id" required>
                         <option value="">Select a book</option>
                         @foreach ($books as $book)
-                            <option value="{{ $book->id }}" @selected(old('book_id') == $book->id)>{{ $book->title }} ({{ $book->total_copies }} copies)</option>
+                            <option value="{{ $book->id }}" @selected(old('book_id') == $book->id)>{{ $book->title }} ({{ max(0, $book->total_copies - $book->active_borrowings_count) }} available)</option>
                         @endforeach
                     </select>
                 </div>

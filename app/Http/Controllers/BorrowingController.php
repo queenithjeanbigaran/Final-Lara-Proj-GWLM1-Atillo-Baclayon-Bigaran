@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\Borrowing;
 use App\Models\LibraryMember;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,7 @@ class BorrowingController extends Controller
 
     public function create()
     {
-        $books = Book::orderBy('title')->get();
+        $books = $this->booksWithAvailability();
         $members = LibraryMember::orderBy('full_name')->get();
 
         return view('borrowings.create', compact('books', 'members'));
@@ -77,7 +78,7 @@ class BorrowingController extends Controller
 
     public function edit(Borrowing $borrowing)
     {
-        $books = Book::orderBy('title')->get();
+        $books = $this->booksWithAvailability();
         $members = LibraryMember::orderBy('full_name')->get();
 
         return view('borrowings.edit', compact('borrowing', 'books', 'members'));
@@ -177,5 +178,12 @@ class BorrowingController extends Controller
             ->count();
 
         return max(0, (int) $book->total_copies - $activeBorrowings);
+    }
+
+    private function booksWithAvailability(): Collection
+    {
+        return Book::withCount([
+            'borrowings as active_borrowings_count' => fn ($query) => $query->where('status', 'borrowed'),
+        ])->orderBy('title')->get();
     }
 }
