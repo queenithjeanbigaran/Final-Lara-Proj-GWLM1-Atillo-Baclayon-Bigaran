@@ -174,6 +174,33 @@ class Member3RoutesTest extends TestCase
             ->assertDontSee('Overdue');
     }
 
+    public function test_dashboard_counts_open_and_overdue_borrowings(): void
+    {
+        $this->travelTo(now()->startOfMonth()->addDays(10));
+        $admin = User::factory()->create(['role' => 'admin']);
+        $member = $this->createMember();
+
+        $this->createBorrowing($member, $this->createBook());
+        $this->createBorrowing(
+            $member,
+            $this->createBook(),
+            dueAt: today()->subDay()->toDateString(),
+        );
+        $this->createBorrowing(
+            $member,
+            $this->createBook(),
+            status: 'returned',
+            dueAt: today()->subDays(3)->toDateString(),
+        );
+
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertViewHas('openLoanCount', 2)
+            ->assertViewHas('overdueLoanCount', 1)
+            ->assertViewHas('chartData', fn (array $chartData): bool => array_sum($chartData['values']) === 3);
+    }
+
     public function test_fine_payment_amounts_cannot_have_more_than_two_decimal_places(): void
     {
         $this->travelTo(now()->startOfDay());
