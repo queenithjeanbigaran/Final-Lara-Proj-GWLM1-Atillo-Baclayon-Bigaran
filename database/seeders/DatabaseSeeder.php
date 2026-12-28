@@ -28,5 +28,6 @@ class DatabaseSeeder extends Seeder
         ])->save();
 
         $this->call(Member2Seeder::class);
+        $this->call(Member3Seeder::class);
     }
 }

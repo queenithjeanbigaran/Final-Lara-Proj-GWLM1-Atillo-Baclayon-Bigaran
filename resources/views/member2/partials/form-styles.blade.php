@@ -8,12 +8,12 @@
 .module-actions{display:flex;gap:8px;align-items:center}.module-actions form{margin:0}
 .module-card{border:1px solid var(--line);border-radius:22px;padding:22px;background:var(--surface-raised);box-shadow:var(--shadow-card)}
 .module-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.module-field{min-width:0}.module-field.full{grid-column:1/-1}
-.module-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0}.module-detail{border:1px solid var(--line);border-radius:16px;padding:15px;background:var(--surface)}
-.module-detail dt{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.module-detail dd{margin:6px 0 0;color:var(--ink);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.module-details{display:grid;grid-template-columns:1fr;gap:0;margin:0}.module-detail{display:grid;grid-template-columns:minmax(145px,.8fr) minmax(0,2fr);align-items:start;gap:20px;border-bottom:1px solid var(--line);padding:15px 0}
+.module-detail:last-child{border-bottom:0}.module-detail dt{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.module-detail dd{margin:0;color:var(--ink);font-size:14px;font-weight:600;overflow-wrap:anywhere}.module-details+.module-footer{border-top:1px solid var(--line);padding-top:16px}
 .module-field label{display:block;margin-bottom:7px;color:var(--ink);font-size:12px;font-weight:700}
 .module-field .form-input{min-height:44px}.module-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
 .module-muted{color:var(--muted)}.module-empty{text-align:center;padding:35px;color:var(--muted)}
 .module-pagination{margin-top:18px}.module-pagination nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .module-pagination a,.module-pagination span{font-size:12px}
-@media(max-width:650px){.module-form{grid-template-columns:1fr}.module-field.full{grid-column:auto}.module-card{padding:17px}.module-toolbar{align-items:stretch}.module-search{max-width:none}}
+@media(max-width:650px){.module-form{grid-template-columns:1fr}.module-field.full{grid-column:auto}.module-card{padding:17px}.module-toolbar{align-items:stretch}.module-search{max-width:none}.module-detail{grid-template-columns:1fr;gap:5px}}
 </style>
