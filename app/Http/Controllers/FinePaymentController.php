@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Borrowing;
 use App\Models\FinePayment;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class FinePaymentController extends Controller
 {
@@ -16,7 +16,7 @@ class FinePaymentController extends Controller
     {
         $finePayments = FinePayment::with([
             'borrowing.book',
-            'borrowing.libraryMember'
+            'borrowing.libraryMember',
         ])->latest()->paginate(10);
 
         return view('fine-payments.index', compact('finePayments'));
@@ -40,7 +40,7 @@ class FinePaymentController extends Controller
                 'exists:borrowings,id',
                 'unique:fine_payments,borrowing_id',
             ],
-            'amount_paid' => ['required', 'numeric', 'min:0'],
+            'amount_paid' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
             'payment_date' => ['nullable', 'date'],
             'payment_method' => [
                 'nullable',
@@ -80,7 +80,7 @@ class FinePaymentController extends Controller
     {
         $finePayment->load([
             'borrowing.book',
-            'borrowing.libraryMember'
+            'borrowing.libraryMember',
         ]);
 
         return view('fine-payments.show', compact('finePayment'));
@@ -96,7 +96,7 @@ class FinePaymentController extends Controller
     public function update(Request $request, FinePayment $finePayment)
     {
         $validated = $request->validate([
-            'amount_paid' => ['required', 'numeric', 'min:0'],
+            'amount_paid' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
             'payment_date' => ['nullable', 'date'],
             'payment_method' => [
                 'nullable',

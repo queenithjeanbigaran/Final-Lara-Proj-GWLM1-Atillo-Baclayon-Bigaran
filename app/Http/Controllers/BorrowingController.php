@@ -1,171 +1,181 @@
 <?php
 
-
 namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Borrowing;
 use App\Models\LibraryMember;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class BorrowingController extends Controller
 {
-public function index()
-{
-$borrowings = Borrowing::with(['book', 'libraryMember'])
-->latest()
-->paginate(10);
+    public function index()
+    {
+        $borrowings = Borrowing::with(['book', 'libraryMember', 'finePayment'])
+            ->latest()
+            ->paginate(10);
 
-return view('borrowings.index', compact('borrowings'));
-}
+        return view('borrowings.index', compact('borrowings'));
+    }
 
-public function create()
-{
-$books = Book::orderBy('title')->get();
-$members = LibraryMember::orderBy('full_name')->get();
+    public function create()
+    {
+        $books = Book::orderBy('title')->get();
+        $members = LibraryMember::orderBy('full_name')->get();
 
-return view('borrowings.create', compact('books', 'members'));
-}
+        return view('borrowings.create', compact('books', 'members'));
+    }
 
-public function store(Request $request)
-{
-$validated = $request->validate([
-'library_member_id' => ['required', 'exists:library_members,id'],
-'book_id' => ['required', 'exists:books,id'],
-'borrowed_at' => ['required', 'date'],
-'due_at' => ['required', 'date', 'after_or_equal:borrowed_at'],
-]);
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'library_member_id' => ['required', 'exists:library_members,id'],
+            'book_id' => ['required', 'exists:books,id'],
+            'borrowed_at' => ['required', 'date'],
+            'due_at' => ['required', 'date', 'after_or_equal:borrowed_at'],
+        ]);
 
-$member = LibraryMember::with('memberType')
-    ->findOrFail($validated['library_member_id']);
+        DB::transaction(function () use ($validated): void {
+            $member = LibraryMember::with('memberType')
+                ->lockForUpdate()
+                ->findOrFail($validated['library_member_id']);
 
-$activeBorrowings = Borrowing::where('library_member_id', $member->id)
-    ->where('status', 'borrowed')
-    ->count();
+            $activeBorrowings = Borrowing::where('library_member_id', $member->id)
+                ->where('status', 'borrowed')
+                ->count();
 
-if ($activeBorrowings >= $member->memberType->borrow_limit) {
-    throw ValidationException::withMessages([
-        'library_member_id' => 'This member has reached their borrowing limit of '
-            . $member->memberType->borrow_limit . ' books.',
-    ]);
-}
+            if ($activeBorrowings >= $member->memberType->borrow_limit) {
+                throw ValidationException::withMessages([
+                    'library_member_id' => 'This member has reached their borrowing limit of '
+                        .$member->memberType->borrow_limit.' books.',
+                ]);
+            }
 
-if ($this->availableCopies((int) $validated['book_id']) < 1) {
-throw ValidationException::withMessages([
-'book_id' => 'This book has no available copies.',
-]);
-}
+            if ($this->availableCopies((int) $validated['book_id']) < 1) {
+                throw ValidationException::withMessages([
+                    'book_id' => 'This book has no available copies.',
+                ]);
+            }
 
-$validated['status'] = 'borrowed';
+            $validated['status'] = 'borrowed';
 
-Borrowing::create($validated);
+            Borrowing::create($validated);
+        });
 
-return redirect()->route('borrowings.index')
-->with('success', 'Borrowing record created successfully.');
-}
-
-public function show(Borrowing $borrowing)
-{
-$borrowing->load(['book', 'libraryMember']);
-
-return view('borrowings.show', compact('borrowing'));
-}
-
-public function edit(Borrowing $borrowing)
-{
-$books = Book::orderBy('title')->get();
-$members = LibraryMember::orderBy('full_name')->get();
-
-return view('borrowings.edit', compact('borrowing', 'books', 'members'));
-}
-
-public function update(Request $request, Borrowing $borrowing)
-{
-    if ($borrowing->status === 'returned') {
         return redirect()->route('borrowings.index')
-            ->with('error', 'Returned borrowing records cannot be edited.');
+            ->with('success', 'Borrowing record created successfully.');
     }
 
-    $validated = $request->validate([
-        'library_member_id' => ['required', 'exists:library_members,id'],
-        'book_id' => ['required', 'exists:books,id'],
-        'borrowed_at' => ['required', 'date'],
-        'due_at' => ['required', 'date', 'after_or_equal:borrowed_at'],
-    ]);
+    public function show(Borrowing $borrowing)
+    {
+        $borrowing->load(['book', 'libraryMember']);
 
-    // Check the selected member's borrowing limit.
-    $member = LibraryMember::with('memberType')
-        ->findOrFail($validated['library_member_id']);
+        return view('borrowings.show', compact('borrowing'));
+    }
 
-    $activeBorrowings = Borrowing::where('library_member_id', $member->id)
-        ->where('status', 'borrowed')
-        ->where('id', '!=', $borrowing->id)
-        ->count();
+    public function edit(Borrowing $borrowing)
+    {
+        $books = Book::orderBy('title')->get();
+        $members = LibraryMember::orderBy('full_name')->get();
 
-    if ($activeBorrowings >= $member->memberType->borrow_limit) {
-        throw ValidationException::withMessages([
-            'library_member_id' => 'This member has reached their borrowing limit of '
-                . $member->memberType->borrow_limit . ' books.',
+        return view('borrowings.edit', compact('borrowing', 'books', 'members'));
+    }
+
+    public function update(Request $request, Borrowing $borrowing)
+    {
+        if ($borrowing->status === 'returned') {
+            return redirect()->route('borrowings.index')
+                ->with('error', 'Returned borrowing records cannot be edited.');
+        }
+
+        $validated = $request->validate([
+            'library_member_id' => ['required', 'exists:library_members,id'],
+            'book_id' => ['required', 'exists:books,id'],
+            'borrowed_at' => ['required', 'date'],
+            'due_at' => ['required', 'date', 'after_or_equal:borrowed_at'],
         ]);
+
+        DB::transaction(function () use ($validated, $borrowing): void {
+            $member = LibraryMember::with('memberType')
+                ->lockForUpdate()
+                ->findOrFail($validated['library_member_id']);
+
+            $activeBorrowings = Borrowing::where('library_member_id', $member->id)
+                ->where('status', 'borrowed')
+                ->where('id', '!=', $borrowing->id)
+                ->count();
+
+            if ($activeBorrowings >= $member->memberType->borrow_limit) {
+                throw ValidationException::withMessages([
+                    'library_member_id' => 'This member has reached their borrowing limit of '
+                        .$member->memberType->borrow_limit.' books.',
+                ]);
+            }
+
+            if ($this->availableCopies(
+                (int) $validated['book_id'],
+                $borrowing->id
+            ) < 1) {
+                throw ValidationException::withMessages([
+                    'book_id' => 'This book has no available copies.',
+                ]);
+            }
+
+            $borrowing->update($validated);
+        });
+
+        return redirect()->route('borrowings.index')
+            ->with('success', 'Borrowing record updated successfully.');
     }
 
-    if ($this->availableCopies(
-        (int) $validated['book_id'],
-        $borrowing->id
-    ) < 1) {
-        throw ValidationException::withMessages([
-            'book_id' => 'This book has no available copies.',
+    public function returnBook(Borrowing $borrowing)
+    {
+        if ($borrowing->status === 'returned') {
+            return redirect()->route('borrowings.index')
+                ->with('error', 'This book has already been returned.');
+        }
+
+        $borrowing->update([
+            'returned_at' => now()->toDateString(),
+            'status' => 'returned',
         ]);
+
+        return redirect()->route('borrowings.index')
+            ->with('success', 'Book returned successfully.');
     }
 
-    $borrowing->update($validated);
+    public function destroy(Borrowing $borrowing)
+    {
+        if ($borrowing->status !== 'returned') {
+            return redirect()->route('borrowings.index')
+                ->with('error', 'Return the book before deleting its borrowing record.');
+        }
 
-    return redirect()->route('borrowings.index')
-        ->with('success', 'Borrowing record updated successfully.');
-}
+        if ($borrowing->finePayment()->exists()) {
+            return redirect()->route('borrowings.index')
+                ->with('error', 'Borrowings with fine payments cannot be deleted.');
+        }
 
-public function returnBook(Borrowing $borrowing)
-{
-if ($borrowing->status === 'returned') {
-return redirect()->route('borrowings.index')
-->with('error', 'This book has already been returned.');
-}
+        $borrowing->delete();
 
-$borrowing->update([
-'returned_at' => now()->toDateString(),
-'status' => 'returned',
-]);
+        return redirect()->route('borrowings.index')
+            ->with('success', 'Borrowing record deleted successfully.');
+    }
 
-return redirect()->route('borrowings.index')
-->with('success', 'Book returned successfully.');
-}
+    private function availableCopies(int $bookId, ?int $ignoreBorrowingId = null): int
+    {
+        $book = Book::query()->lockForUpdate()->findOrFail($bookId);
 
-public function destroy(Borrowing $borrowing)
-{
-if ($borrowing->status !== 'returned') {
-return redirect()->route('borrowings.index')
-->with('error', 'Return the book before deleting its borrowing record.');
-}
+        $activeBorrowings = Borrowing::where('book_id', $bookId)
+            ->where('status', 'borrowed')
+            ->when(
+                $ignoreBorrowingId,
+                fn ($query) => $query->where('id', '!=', $ignoreBorrowingId)
+            )
+            ->count();
 
-$borrowing->delete();
-
-return redirect()->route('borrowings.index')
-->with('success', 'Borrowing record deleted successfully.');
-}
-
-private function availableCopies(int $bookId, ?int $ignoreBorrowingId = null): int
-{
-$book = Book::findOrFail($bookId);
-
-$activeBorrowings = Borrowing::where('book_id', $bookId)
-->where('status', 'borrowed')
-->when(
-$ignoreBorrowingId,
-fn ($query) => $query->where('id', '!=', $ignoreBorrowingId)
-)
-->count();
-
-return max(0, (int) $book->total_copies - $activeBorrowings);
-}
+        return max(0, (int) $book->total_copies - $activeBorrowings);
+    }
 }
