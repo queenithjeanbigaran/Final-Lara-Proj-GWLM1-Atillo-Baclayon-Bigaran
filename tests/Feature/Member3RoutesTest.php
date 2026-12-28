@@ -10,6 +10,8 @@ use App\Models\LibraryMember;
 use App\Models\MemberType;
 use App\Models\Reservation;
 use App\Models\User;
+use Database\Seeders\Member2Seeder;
+use Database\Seeders\Member3Seeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -199,6 +201,20 @@ class Member3RoutesTest extends TestCase
             ->assertViewHas('openLoanCount', 2)
             ->assertViewHas('overdueLoanCount', 1)
             ->assertViewHas('chartData', fn (array $chartData): bool => array_sum($chartData['values']) === 3);
+    }
+
+    public function test_member_three_seeder_adds_demo_records_without_duplicates(): void
+    {
+        $this->seed(Member2Seeder::class);
+        $this->seed(Member3Seeder::class);
+        $this->assertDatabaseCount('reservations', 20);
+        $this->seed(Member3Seeder::class);
+
+        $this->assertDatabaseCount('books', 20);
+        $this->assertDatabaseCount('library_members', 20);
+        $this->assertDatabaseCount('reservations', 20);
+        $this->assertDatabaseCount('borrowings', 28);
+        $this->assertDatabaseCount('fine_payments', 11);
     }
 
     public function test_fine_payment_amounts_cannot_have_more_than_two_decimal_places(): void
